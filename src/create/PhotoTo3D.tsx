@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { buttonClass } from '../components/button'
 import { useCustomModel } from '../store/useCustomModel'
+import { explain, generateModel } from './trellis'
 
 type Mode = 'single' | 'multi'
 
@@ -38,6 +39,21 @@ export function PhotoTo3D() {
   const clear = useCustomModel((s) => s.clear)
 
   const limit = mode === 'single' ? 1 : MAX_PHOTOS
+  const [status, setStatus] = useState('')
+  const busy = status !== ''
+
+  const generate = async () => {
+    clear()
+    try {
+      const glb = await generateModel(photos.map((p) => p.file), setStatus)
+      const base = photos[0].file.name.replace(/\.[^.]+$/, '')
+      await show(glb, `${base}.glb`)
+    } catch (e) {
+      clear(explain(e))
+    } finally {
+      setStatus('')
+    }
+  }
 
   const addPhotos = (files: FileList | null) => {
     const room = mode === 'single' ? 1 : MAX_PHOTOS - live.current.length
@@ -115,8 +131,22 @@ export function PhotoTo3D() {
         </ul>
       )}
 
-      <p className="mt-6 rounded-sm border border-line bg-surface p-4 text-xs leading-relaxed text-muted">
-        Generating a model from these photos is being connected to a free AI model and is not available in this version yet.
+      <button
+        type="button"
+        className={buttonClass('primary', 'mt-6 w-full')}
+        disabled={busy || photos.length === 0 || (mode === 'multi' && photos.length < 2)}
+        onClick={() => void generate()}
+      >
+        {busy ? 'Making your 3D model…' : 'Make 3D model'}
+      </button>
+      {mode === 'multi' && photos.length === 1 && <p className="mt-2 text-xs text-muted">Add at least one more angle, or switch to One photo.</p>}
+      {busy && (
+        <p role="status" className="mt-3 text-sm text-muted">
+          {status}
+        </p>
+      )}
+      <p className="mt-3 text-xs leading-relaxed text-muted">
+        Free service: your photos are sent to the public TRELLIS model on Hugging Face. It can be slow or busy at times, and has a small free daily GPU allowance.
       </p>
 
       <div className="mt-6 border-t border-line pt-5">

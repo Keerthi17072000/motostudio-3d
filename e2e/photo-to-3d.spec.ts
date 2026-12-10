@@ -12,6 +12,8 @@ test('photo modes, photo limits, and opening a .glb on the stage', async ({ page
 
   // One photo mode keeps only one photo; several angles keeps up to four.
   const photos = page.locator('input[type=file][accept="image/*"]')
+  const make = page.getByRole('button', { name: 'Make 3D model' })
+  await expect(make).toBeDisabled()
   await photos.setInputFiles('public/favicon.svg')
   await photos.setInputFiles('public/images/accessories/windshield.svg') // replaces, never adds
   await expect(page.getByRole('list', { name: 'Chosen photos' }).getByRole('img')).toHaveCount(1)
@@ -21,6 +23,12 @@ test('photo modes, photo limits, and opening a .glb on the stage', async ({ page
   await expect(page.getByRole('list', { name: 'Chosen photos' }).getByRole('img')).toHaveCount(3)
   await page.getByRole('button', { name: 'Remove photo 1' }).click()
   await expect(page.getByRole('list', { name: 'Chosen photos' }).getByRole('img')).toHaveCount(2)
+  await expect(make).toBeEnabled()
+
+  // With the free Space unreachable, the visitor gets a plain error, not a hang.
+  await page.route(/hf\.space|huggingface\.co/, (route) => route.abort())
+  await make.click()
+  await expect(page.getByRole('alert')).toContainText('Could not reach the free AI model', { timeout: 30_000 })
 
   const glb = page.locator('input[accept=".glb,model/gltf-binary"]')
   await glb.setInputFiles('public/favicon.svg')
