@@ -1,4 +1,5 @@
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
+import { buttonClass } from '../components/button'
 
 // Used both for unknown URLs (404) and for errors thrown while loading or rendering a page.
 export function RouteError() {
@@ -6,12 +7,12 @@ export function RouteError() {
   const notFound = !error || (isRouteErrorResponse(error) && error.status === 404)
 
   return (
-    <section className="mx-auto max-w-xl px-6 py-24">
-      <h1 className="text-3xl font-semibold">{notFound ? 'Page not found' : 'Something went wrong'}</h1>
-      <p className="mt-3 opacity-70">
+    <section className="container-site pt-[calc(var(--spacing-header)+var(--spacing-section))] pb-(--spacing-section)">
+      <h1 className="font-display text-h1 uppercase">{notFound ? 'Page not found' : 'Something went wrong'}</h1>
+      <p className="mt-6 max-w-xl text-lead text-muted">
         {notFound ? 'This page does not exist.' : 'The page failed to load. Try again, or return home.'}
       </p>
-      <Link to="/" className="mt-6 inline-block underline underline-offset-4">
+      <Link to="/" className={buttonClass('secondary', 'mt-10')}>
         Back to MotoStudio 3D
       </Link>
     </section>

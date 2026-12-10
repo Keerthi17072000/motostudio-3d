@@ -1,0 +1,40 @@
+/*
+  MotoStudio design tokens.
+  Tailwind 4 turns every variable in @theme into a CSS variable AND a utility class,
+  e.g. --color-muted gives `text-muted`, `bg-muted`, `border-muted` and var(--color-muted).
+  Change a value here and the whole site follows.
+*/
+@theme {
+  /* Colour: a dark studio with one warm accent, used sparingly (primary actions, active state). */
+  --color-bg: #0c0c0d;
+  --color-surface: #151517;
+  --color-raised: #1e1e21;
+  --color-line: rgb(241 238 232 / 0.12);
+  --color-ink: #f1eee8;
+  --color-muted: #a19d96;
+  --color-accent: #c8261a;
+  --color-accent-hover: #df3324;
+
+  /* Type: one variable family. Archivo stretched to 125% for display, normal width for reading. */
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --text-display: clamp(3rem, 9vw, 8rem);
+  --text-display--line-height: 0.92;
+  --text-h1: clamp(2.5rem, 5.5vw, 4.5rem);
+  --text-h1--line-height: 1;
+  --text-h2: clamp(1.875rem, 3.4vw, 3rem);
+  --text-h2--line-height: 1.05;
+  --text-lead: clamp(1.125rem, 1.6vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+
+  /* Layout */
+  --container-site: 82rem;
+  --spacing-gutter: clamp(1.25rem, 4vw, 3rem);
+  --spacing-section: clamp(5rem, 12vw, 10rem);
+  --spacing-header: 4.5rem;
+
+  /* Motion: one easing curve and three speeds keep every transition consistent. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 160ms;
+  --duration-base: 320ms;
+  --duration-slow: 700ms;
+}

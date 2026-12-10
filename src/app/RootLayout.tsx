@@ -1,38 +1,21 @@
-import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { Outlet, ScrollRestoration } from 'react-router'
+import { SiteFooter } from './SiteFooter'
+import { SiteHeader } from './SiteHeader'
 
-const links = [
-  { to: '/', label: 'Home' },
-  { to: '/apex-400', label: 'Apex 400' },
-  { to: '/configure', label: 'Configure' },
-]
-
-// shortcut: plain navigation for the foundation milestone, replaced by the designed nav in milestone 3.
 export function RootLayout() {
   return (
     <>
-      <header className="flex items-center justify-between px-6 py-4">
-        <NavLink to="/" className="font-semibold tracking-tight">
-          MotoStudio 3D
-        </NavLink>
-        <nav aria-label="Main">
-          <ul className="flex gap-6 text-sm">
-            {links.map((link) => (
-              <li key={link.to}>
-                <NavLink
-                  to={link.to}
-                  end
-                  className={({ isActive }) => (isActive ? 'underline underline-offset-4' : 'opacity-70 hover:opacity-100')}
-                >
-                  {link.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </header>
-      <main>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-60 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-bg"
+      >
+        Skip to content
+      </a>
+      <SiteHeader />
+      <main id="main" className="min-h-dvh">
         <Outlet />
       </main>
+      <SiteFooter />
       <ScrollRestoration />
     </>
   )
