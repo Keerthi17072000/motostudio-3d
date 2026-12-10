@@ -19,7 +19,7 @@ npm run dev          # http://localhost:5173
 | `npm run typecheck` | TypeScript check (`tsc -b`) |
 | `npm run lint` | Lint with oxlint |
 | `npm run build` | Type check + production build into `dist/` |
-| `npm run build:preview` | Build for the claude.ai preview into `dist-preview/` (routes kept in memory, since the preview frame cannot change its URL) |
+| `npm run build:preview` | Build for the claude.ai preview into `dist-preview/` (routes kept in memory, since the preview frame cannot change its URL). The preview host stores the model as an uploaded asset: build with `VITE_MODEL_URL=/_blob/<asset id> npm run build:preview` |
 | `npm run test:e2e` | Build, serve and test every route and the full configurator flow at desktop and mobile size (Playwright) |
 | `npm run prepare-model` | Rebuild `public/models/apex-400.glb` from the raw model in `assets-src/` (not committed) |
 
