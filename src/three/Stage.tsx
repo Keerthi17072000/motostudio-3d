@@ -6,6 +6,8 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { MathUtils, type PerspectiveCamera, Vector3 } from 'three'
 import { prefersReducedMotion } from '../lib/gsap'
 import { useConfigStore } from '../store/useConfigStore'
+import { useCustomModel } from '../store/useCustomModel'
+import { CustomModel } from './CustomModel'
 import { modelUrl } from './modelUrl'
 import { MotorcycleModel } from './MotorcycleModel'
 import { blendShots, shots, type ShotName } from './shots'
@@ -167,6 +169,7 @@ const markPainted = (summary: string) => {
 /** The one 3D scene behind the whole page. Sections in front of it mark which camera shot they want with data-shot. */
 export default function Stage() {
   const [ready, setReady] = useState(false)
+  const custom = useCustomModel((s) => s.model)
   const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
   return (
     <div data-viewer className="fixed inset-0 z-0">
@@ -184,7 +187,7 @@ export default function Stage() {
           <fog attach="fog" args={[BG, 8, 20]} />
           <Lighting />
           <Suspense fallback={null}>
-            <Bike onReady={() => setReady(true)} />
+            {custom ? <CustomModel key={custom.scene.uuid} scene={custom.scene} name={custom.name} /> : <Bike onReady={() => setReady(true)} />}
           </Suspense>
           <Floor mobile={mobile} />
           <TrackGrid />
@@ -197,7 +200,7 @@ export default function Stage() {
             <Noise opacity={0.02} />
           </EffectComposer>
         </Canvas>
-        <Loader done={ready} />
+        <Loader done={ready || custom !== null} />
       </ViewerErrorBoundary>
     </div>
   )

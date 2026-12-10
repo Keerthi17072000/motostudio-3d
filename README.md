@@ -43,6 +43,12 @@ scripts/         prepare-model.mjs (model pipeline)
 e2e/             Playwright tests
 ```
 
+### Photo to 3D (in progress)
+The **Photo to 3D** section takes one photo (the AI guesses the hidden sides) or 2 to 4 photos from different angles (closer all the way round). Generation will use the free TRELLIS model on Hugging Face; it is not connected yet. What works now: choosing photos in both modes, and opening any `.glb` file, which replaces the Apex 400 on the stage (scaled to about 1.9 m, kept in memory only). Paint and accessories apply to the Apex 400 only.
+
+### Hosting on GitHub Pages
+`.github/workflows/pages.yml` builds with `npm run build:pages` and publishes on every push to `main`. One-time setup: repository **Settings > Pages > Source: GitHub Actions**. The site is then at `https://<user>.github.io/motostudio-3d/`. The claude.ai preview cannot call other websites, so the photo-to-3D generation will only work on a real host like this.
+
 ### How the cinematic stage works
 One fixed 3D canvas sits behind the whole page. Each section carries `data-shot="<name>"`; `three/shots.ts` holds a camera position, target, lens and on-screen offset for each name. As you scroll, `blendShots` works out which two sections are around the middle of the screen and the camera glides between their shots (damped, like a camera dolly). Nothing renders while nothing moves (`frameloop="demand"`).
 

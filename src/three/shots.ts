@@ -13,6 +13,7 @@ export interface Shot {
 // Metres. The bike stands on y=0, about 2.1 m long, its front pointing to -Z; +X looks at the exhaust side.
 export const shots = {
   hero: { position: [3.5, 0.5, -3.3], target: [0, 0.62, -0.1], fov: 28, shift: [0.14, 0.04], shiftPortrait: [0, 0.14] },
+  create: { position: [3.6, 1.2, -3.1], target: [0, 0.6, 0], fov: 30, shift: [0.24, 0], shiftPortrait: [0, 0.24] },
   profile: { position: [5.4, 0.85, 0.25], target: [0, 0.55, 0], fov: 25, shift: [-0.17, 0], shiftPortrait: [0, 0.2] },
   tank: { position: [1.55, 1.75, -1.05], target: [0, 0.95, -0.2], fov: 30, shift: [0.2, 0], shiftPortrait: [0, 0.2] },
   engine: { position: [1.75, 0.35, -0.55], target: [0, 0.5, -0.12], fov: 32, shift: [-0.2, 0], shiftPortrait: [0, 0.2] },

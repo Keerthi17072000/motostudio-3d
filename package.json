@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "build:preview": "VITE_MEMORY_ROUTER=1 vite build --base ./ --outDir dist-preview && rm -r dist-preview/models",
     "test": "vitest run",
-    "prepare-model": "node scripts/prepare-model.mjs"
+    "prepare-model": "node scripts/prepare-model.mjs",
+    "build:pages": "tsc -b && vite build --base /motostudio-3d/ && cp dist/index.html dist/404.html"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

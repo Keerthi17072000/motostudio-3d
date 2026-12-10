@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { AccessoryOptions, PaintOptions } from '../configurator/Options'
 import { SummaryPanel } from '../configurator/SummaryPanel'
+import { PhotoTo3D } from '../create/PhotoTo3D'
 import { ScrollGauge } from '../components/ScrollGauge'
 import { specs } from '../data/catalog'
+import { buttonClass } from '../components/button'
 import { calculatePrice, formatPrice } from '../domain/pricing'
 import { decodeConfig } from '../domain/share'
 import { gsap, prefersReducedMotion } from '../lib/gsap'
@@ -159,9 +161,25 @@ export default function LandingPage() {
             <p data-fade-in className="mt-6 max-w-sm text-lead text-muted">
               Make it yours. Paint, finish and accessories, rendered live on the bike as you scroll.
             </p>
+            <div data-fade-in className="mt-8">
+              <Link to="/#create" className={buttonClass('primary')}>
+                Turn a photo into 3D
+              </Link>
+            </div>
             <div data-fade-in className="mt-10 flex items-center gap-3 text-xs tracking-[0.2em] text-muted uppercase">
               <span className="block h-8 w-px animate-pulse bg-accent" aria-hidden />
               Scroll to explore
+            </div>
+          </div>
+        </Chapter>
+
+        <Chapter shot="create" id="create" className="min-h-[130svh]">
+          <div className="container-site flex min-h-[130svh] items-center pt-[50svh] pb-16 md:pt-16">
+            <div data-rise className={`${panel} w-full md:max-w-md`}>
+              <p className="label">Your own object</p>
+              <h2 className="font-display mt-3 text-h2 uppercase">Photo to 3D</h2>
+              <p className="mt-2 mb-7 text-sm text-muted">Turn a photo of any object into a 3D model on this stage.</p>
+              <PhotoTo3D />
             </div>
           </div>
         </Chapter>
