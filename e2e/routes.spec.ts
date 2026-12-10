@@ -15,7 +15,9 @@ for (const { path, heading } of routes) {
 
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
+    await page.waitForTimeout(path === '/' ? 6000 : 500) // let the hero model and images appear
     await page.screenshot({ path: `test-results/screens/${testInfo.project.name}${path.replace(/\W+/g, '-')}.png` })
+    if (path !== '/configure') await page.screenshot({ path: `test-results/screens/${testInfo.project.name}${path.replace(/\W+/g, '-')}-full.png`, fullPage: true })
     expect(errors).toEqual([])
   })
 }

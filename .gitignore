@@ -27,3 +27,6 @@ dist-preview
 # Playwright
 test-results
 playwright-report
+
+# Raw source model (20 MB); run scripts/prepare-model.mjs to rebuild public/models
+assets-src
