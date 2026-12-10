@@ -5,15 +5,17 @@
   Change a value here and the whole site follows.
 */
 @theme {
-  /* Colour: a dark studio with one warm accent, used sparingly (primary actions, active state). */
-  --color-bg: #0c0c0d;
-  --color-surface: #151517;
-  --color-raised: #1e1e21;
-  --color-line: rgb(241 238 232 / 0.12);
-  --color-ink: #f1eee8;
-  --color-muted: #a19d96;
-  --color-accent: #c8261a;
-  --color-accent-hover: #df3324;
+  /* Colour: "Night Circuit". Deep ink-blue night, one volt accent (primary actions, live data), one heat accent (redline). */
+  --color-bg: #06080d;
+  --color-surface: #0c1019;
+  --color-raised: #141a26;
+  --color-line: rgb(190 214 255 / 0.13);
+  --color-ink: #eef2f8;
+  --color-muted: #8d98ab;
+  --color-accent: #d4ff3a;
+  --color-accent-hover: #e4ff7d;
+  --color-on-accent: #0a0d05;
+  --color-heat: #ff5a1f;
 
   /* Type: one variable family. Archivo stretched to 125% for display, normal width for reading. */
   --font-sans: 'Archivo Variable', system-ui, sans-serif;

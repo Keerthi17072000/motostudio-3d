@@ -17,7 +17,7 @@ export const shots = {
   tank: { position: [1.55, 1.75, -1.05], target: [0, 0.95, -0.2], fov: 30, shift: [0.2, 0], shiftPortrait: [0, 0.2] },
   engine: { position: [1.75, 0.35, -0.55], target: [0, 0.5, -0.12], fov: 32, shift: [-0.2, 0], shiftPortrait: [0, 0.2] },
   front: { position: [1.3, 0.85, -2.9], target: [0, 0.72, -0.75], fov: 30, shift: [0.26, 0], shiftPortrait: [0, 0.2] },
-  rear: { position: [-3.4, 1.35, 3.7], target: [0, 0.5, 0], fov: 28, shift: [0, 0.2], shiftPortrait: [0, 0.24] },
+  rear: { position: [-3.9, 1.45, 4.2], target: [0, 0.5, 0], fov: 28, shift: [0, 0.13], shiftPortrait: [0, 0.24] },
   colour: { position: [3.4, 1.15, -3.0], target: [0, 0.55, 0], fov: 30, shift: [0.25, 0], shiftPortrait: [0, 0.24] },
   accessories: { position: [4.6, 0.95, 0.9], target: [0, 0.55, 0], fov: 28, shift: [-0.25, 0], shiftPortrait: [0, 0.24] },
   build: { position: [-3.0, 1.2, -3.2], target: [0, 0.55, 0], fov: 30, shift: [0.25, 0], shiftPortrait: [0, 0.24] },

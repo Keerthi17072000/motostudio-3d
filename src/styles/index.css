@@ -64,3 +64,43 @@
   text-transform: uppercase;
   color: var(--color-muted);
 }
+
+/* Hollow display numerals: only the outline is drawn. */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(190 214 255 / 0.28);
+}
+
+/* Blueprint grid: fine 24px lines with a stronger line every 120px, fading out towards the edges of the screen. */
+@utility blueprint {
+  background-image:
+    linear-gradient(rgb(190 214 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(190 214 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(190 214 255 / 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(190 214 255 / 0.025) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, black 20%, transparent 75%);
+}
+
+/* HUD frame: four volt corner brackets drawn with gradients, so any box can wear them without extra markup. */
+@utility hud {
+  --hud: var(--color-accent);
+  background-image:
+    linear-gradient(var(--hud), var(--hud)), linear-gradient(var(--hud), var(--hud)),
+    linear-gradient(var(--hud), var(--hud)), linear-gradient(var(--hud), var(--hud)),
+    linear-gradient(var(--hud), var(--hud)), linear-gradient(var(--hud), var(--hud)),
+    linear-gradient(var(--hud), var(--hud)), linear-gradient(var(--hud), var(--hud));
+  background-repeat: no-repeat;
+  background-size: 18px 2px, 2px 18px;
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility animate-marquee {
+  animation: marquee 38s linear infinite;
+}
