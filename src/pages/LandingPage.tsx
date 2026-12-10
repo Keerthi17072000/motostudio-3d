@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type Reac
 import { useSearchParams } from 'react-router'
 import { AccessoryOptions, PaintOptions } from '../configurator/Options'
 import { SummaryPanel } from '../configurator/SummaryPanel'
+import { ScrollGauge } from '../components/ScrollGauge'
 import { specs } from '../data/catalog'
 import { calculatePrice, formatPrice } from '../domain/pricing'
 import { decodeConfig } from '../domain/share'
@@ -50,7 +51,7 @@ function Chapter({ shot, id, className = '', children }: { shot: ShotName; id?: 
 }
 
 /** Glass panel that keeps controls readable over the 3D scene. */
-const panel = 'rounded-lg border border-line bg-bg/72 p-5 backdrop-blur-xl md:p-7'
+const panel = 'hud rounded-sm border border-line bg-bg/75 p-5 backdrop-blur-xl md:p-7'
 
 export default function LandingPage() {
   const root = useRef<HTMLDivElement>(null)
@@ -103,6 +104,11 @@ export default function LandingPage() {
           .from(el.querySelectorAll('[data-soft]'), { autoAlpha: 0, y: 20, duration: 1, ease: 'expo.out' }, 0.35)
       })
 
+      // Big outlined chapter numbers drift slower than the text in front of them (parallax depth).
+      gsap.utils.toArray<HTMLElement>('[data-numeral]').forEach((el) => {
+        gsap.fromTo(el, { yPercent: 40 }, { yPercent: -40, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })
+      })
+
       // Spec numbers count up from zero when they come into view.
       gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
         gsap.from(el, { textContent: 0, duration: 1.6, ease: 'power3.out', snap: { textContent: 1 }, scrollTrigger: { trigger: el, start: 'top 90%' } })
@@ -131,19 +137,30 @@ export default function LandingPage() {
         <Stage />
       </Suspense>
 
+      {/* Blueprint grid between the 3D stage and the text: the bike reads as if pinned on a drawing board. */}
+      <div aria-hidden className="blueprint pointer-events-none fixed inset-0 z-[1]" />
+      <ScrollGauge />
+
       <div className="relative z-10">
         <Chapter shot="hero" className="h-svh">
+          <div data-fade-in aria-hidden className="absolute top-[calc(var(--spacing-header)+2rem)] right-(--spacing-gutter) hidden text-right font-mono text-[0.6875rem] leading-6 tracking-[0.18em] text-muted uppercase md:block">
+            <p className="flex items-center justify-end gap-2 text-accent">
+              <span className="size-1.5 animate-pulse rounded-full bg-accent" /> Live render
+            </p>
+            <p>APX-400 / triple / 399 cc</p>
+            <p>Studio 03 · night circuit</p>
+          </div>
           <div data-hero-copy className="container-site flex h-full flex-col justify-end pb-[max(3rem,8svh)]">
             <p data-fade-in className="label">Apex 400 · concept roadster</p>
             <h1 className="font-display mt-5 text-display uppercase">
               <span className="block overflow-hidden pb-[0.06em]"><span data-line className="block">Design</span></span>{' '}
-              <span className="block overflow-hidden pb-[0.06em]"><span data-line className="block">your ride.</span></span>
+              <span className="block overflow-hidden pb-[0.06em]"><span data-line className="block text-accent">your ride.</span></span>
             </h1>
             <p data-fade-in className="mt-6 max-w-sm text-lead text-muted">
               Make it yours. Paint, finish and accessories, rendered live on the bike as you scroll.
             </p>
             <div data-fade-in className="mt-10 flex items-center gap-3 text-xs tracking-[0.2em] text-muted uppercase">
-              <span className="block h-8 w-px animate-pulse bg-ink/50" aria-hidden />
+              <span className="block h-8 w-px animate-pulse bg-accent" aria-hidden />
               Scroll to explore
             </div>
           </div>
@@ -167,9 +184,12 @@ export default function LandingPage() {
         {details.map((d) => (
           <Chapter key={d.shot} shot={d.shot} className="min-h-[130svh]">
             <div className={`container-site flex min-h-[130svh] items-end pb-[12svh] md:items-center md:pb-0 ${d.side === 'right' ? 'md:justify-end' : ''}`}>
-              <article data-chapter className="max-w-md [text-shadow:0_2px_24px_rgb(0_0_0/0.85)]">
+              <article data-chapter className="relative max-w-md [text-shadow:0_2px_24px_rgb(0_0_0/0.85)]">
+                <span aria-hidden data-numeral className="font-display text-outline pointer-events-none absolute -top-[0.62em] -left-[0.06em] -z-10 text-[clamp(7rem,16vw,14rem)] leading-none">
+                  {d.kicker.slice(0, 2)}
+                </span>
                 <span data-rule className="block h-px w-16 bg-accent" aria-hidden />
-                <p className="label mt-6">{d.kicker}</p>
+                <p className="label mt-6 !text-accent">{d.kicker}</p>
                 <h2 data-mask className="font-display mt-4 overflow-hidden text-[clamp(2rem,3.6vw,3.25rem)] leading-none uppercase">
                   <span className="block">{d.title}</span>
                 </h2>
@@ -180,14 +200,14 @@ export default function LandingPage() {
         ))}
 
         <Chapter shot="rear" id="specs" className="min-h-[140svh]">
-          <div className="container-site flex min-h-[140svh] flex-col justify-end pb-[28svh]">
+          <div className="container-site flex min-h-[140svh] flex-col justify-end pb-[40svh] md:pb-[38svh]">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 className="font-display text-h1 uppercase">The numbers</h2>
               <p className="text-sm text-muted">Concept data for a fictional motorcycle.</p>
             </div>
             <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-6">
               {specs.map((s) => (
-                <div key={s.label} data-rise className="border-t border-ink/25 pt-4">
+                <div key={s.label} data-rise className="border-t border-ink/25 pt-4 first:border-accent">
                   <dt className="label">{s.label}</dt>
                   <dd className="mt-3">
                     <span data-count className="font-display text-[clamp(2.25rem,4.5vw,3.75rem)] leading-none tabular-nums">
@@ -201,6 +221,21 @@ export default function LandingPage() {
             </dl>
           </div>
         </Chapter>
+
+        <div aria-hidden className="relative -my-10 -rotate-2 overflow-hidden bg-accent py-3 text-on-accent">
+          <div className="animate-marquee flex w-max motion-reduce:animate-none">
+            {[0, 1].map((copy) => (
+              <p key={copy} className="font-display flex shrink-0 items-center text-2xl uppercase md:text-4xl">
+                {['Make it yours', '399 cc inline triple', '52 hp', '168 kg', 'Six colours', 'Three finishes', 'Built live in 3D'].map((t) => (
+                  <span key={t} className="flex items-center">
+                    <span className="px-6">{t}</span>
+                    <span className="text-heat">◆</span>
+                  </span>
+                ))}
+              </p>
+            ))}
+          </div>
+        </div>
 
         <Chapter shot="colour" id="colour" className="min-h-[130svh]">
           <div className="container-site flex min-h-[130svh] items-center pt-[50svh] pb-16 md:pt-16">
@@ -251,7 +286,7 @@ export default function LandingPage() {
       >
         <span className="text-muted">Your build</span>
         <span className="font-display tabular-nums">{formatPrice(total)}</span>
-        <span className="rounded-full bg-accent px-3 py-1.5 text-xs font-semibold">Review</span>
+        <span className="rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent">Review</span>
       </a>
     </div>
   )

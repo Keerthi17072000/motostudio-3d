@@ -1,4 +1,4 @@
-import { Environment, Lightformer, MeshReflectorMaterial, useGLTF } from '@react-three/drei'
+import { Environment, Grid, Lightformer, MeshReflectorMaterial, useGLTF } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, N8AO, Noise, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
@@ -14,9 +14,9 @@ import { ViewerErrorBoundary } from './ViewerErrorBoundary'
 
 useGLTF.preload(modelUrl)
 
-const BG = '#060607'
+const BG = '#05070c'
 
-/** Car-commercial lighting: long overhead softboxes for the reflections, cool key, warm rim to cut out the silhouette. */
+/** Night-circuit lighting: long overhead softboxes for the reflections, a cool key, a cyan rim and a volt kicker from below. */
 function Lighting() {
   return (
     <>
@@ -24,7 +24,8 @@ function Lighting() {
         <Lightformer form="rect" intensity={4} position={[0, 4.5, 0]} rotation-x={Math.PI / 2} scale={[1.4, 9, 1]} />
         <Lightformer form="rect" intensity={1.6} position={[0, 4.5, -2.5]} rotation-x={Math.PI / 2} scale={[0.4, 9, 1]} />
         <Lightformer form="rect" intensity={2.5} color="#dfe8ff" position={[6, 1.6, -1]} rotation-y={-Math.PI / 2} scale={[9, 0.6, 1]} />
-        <Lightformer form="rect" intensity={1.8} color="#ffd2a8" position={[-6, 1.2, 2]} rotation-y={Math.PI / 2} scale={[9, 0.5, 1]} />
+        <Lightformer form="rect" intensity={2.2} color="#7fdcff" position={[-6, 1.2, 2]} rotation-y={Math.PI / 2} scale={[9, 0.5, 1]} />
+        <Lightformer form="rect" intensity={1.4} color="#d4ff3a" position={[0, 0.3, -6]} scale={[10, 0.25, 1]} />
         <Lightformer form="ring" intensity={0.8} position={[0, 2, -7]} scale={3} />
       </Environment>
       <spotLight
@@ -38,7 +39,8 @@ function Lighting() {
         shadow-bias={-0.0001}
         shadow-normalBias={0.02}
       />
-      <spotLight position={[-1.5, 3.2, 5]} angle={0.38} penumbra={1} intensity={45} color="#ffc9a0" />
+      <spotLight position={[-1.5, 3.2, 5]} angle={0.38} penumbra={1} intensity={55} color="#5fd0ff" />
+      <pointLight position={[1.2, 0.25, -2.2]} intensity={2.5} distance={4} color="#d4ff3a" />
       <ambientLight intensity={0.04} />
     </>
   )
@@ -61,9 +63,28 @@ function Floor({ mobile }: { mobile: boolean }) {
         maxDepthThreshold={1.3}
         roughness={0.85}
         metalness={0.5}
-        color="#0b0b0c"
+        color="#080b12"
       />
     </mesh>
+  )
+}
+
+/** A track-marking grid on the floor that fades into the dark: volt section lines every metre. */
+function TrackGrid() {
+  return (
+    <Grid
+      position={[0, 0.002, 0]}
+      args={[30, 30]}
+      cellSize={0.25}
+      cellThickness={0.6}
+      cellColor="#1d2a3d"
+      sectionSize={1}
+      sectionThickness={1}
+      sectionColor="#7d9a1f"
+      fadeDistance={11}
+      fadeStrength={2.2}
+      infiniteGrid
+    />
   )
 }
 
@@ -166,6 +187,7 @@ export default function Stage() {
             <Bike onReady={() => setReady(true)} />
           </Suspense>
           <Floor mobile={mobile} />
+          <TrackGrid />
           <ScrollRig />
           <EffectComposer multisampling={mobile ? 0 : 4}>
             <N8AO halfRes aoRadius={0.5} distanceFalloff={0.6} intensity={2.4} quality={mobile ? 'performance' : 'medium'} />
