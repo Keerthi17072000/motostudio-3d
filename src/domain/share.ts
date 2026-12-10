@@ -16,7 +16,7 @@ export function decodeConfig(code: string | null): { config: Config; valid: bool
 }
 
 export function shareUrl(config: Config): string {
-  const url = new URL(`${import.meta.env.BASE_URL}configure`, window.location.origin)
+  const url = new URL(import.meta.env.BASE_URL, window.location.origin)
   url.searchParams.set('build', encodeConfig(config))
   return url.toString()
 }

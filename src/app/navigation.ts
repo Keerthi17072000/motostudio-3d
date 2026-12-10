@@ -1,5 +1,7 @@
-// One list drives the desktop nav, the mobile menu and the footer.
+// One list drives the desktop nav, the mobile menu and the footer. Each entry is a section of the one-page site.
 export const navLinks = [
-  { to: '/apex-400', label: 'Apex 400' },
-  { to: '/configure', label: 'Configurator' },
+  { to: '/#design', label: 'Design' },
+  { to: '/#specs', label: 'Specs' },
+  { to: '/#colour', label: 'Colour' },
+  { to: '/#accessories', label: 'Accessories' },
 ]

@@ -1,10 +1,15 @@
 import { expect, test, type Page } from '@playwright/test'
 
 // data-paint is written by the 3D model after it repaints the real material: "<paint>/<finish>/<material hex>".
+// The software GPU in CI renders a frame in about a second. Reduced motion makes the camera cut instead of glide,
+// so each scroll costs one frame instead of dozens. Normal motion is covered by the route tests.
+test.use({ reducedMotion: 'reduce' })
+test.setTimeout(180_000)
+
 const paintAttr = (page: Page) => page.locator('[data-viewer]')
 const total = (page: Page) => page.getByTestId('total-price')
 
-async function openConfigurator(page: Page, path = '/configure') {
+async function openConfigurator(page: Page, path = '/') {
   const errors: string[] = []
   page.on('console', (msg) => msg.type() === 'error' && errors.push(msg.text()))
   page.on('pageerror', (err) => errors.push(err.message))
@@ -13,7 +18,7 @@ async function openConfigurator(page: Page, path = '/configure') {
   return errors
 }
 
-test.describe('configurator', () => {
+test.describe('build your bike on the page', () => {
   test.skip(({ isMobile }) => isMobile, 'full flow runs once on desktop; mobile gets the layout check below')
 
   test('real GLB loads and paint + finish change the material, not the whole bike', async ({ page }) => {
@@ -30,15 +35,14 @@ test.describe('configurator', () => {
     await expect(paintAttr(page)).toHaveAttribute('data-paint', 'midnight-blue/matte/14234a')
     await expect(total(page)).toHaveText('$8,090')
 
-    await page.getByRole('button', { name: 'Side' }).click()
-    await page.waitForTimeout(1200)
+    await page.getByRole('heading', { name: 'Colour & finish' }).scrollIntoViewIfNeeded()
+    await page.waitForTimeout(3000)
     await page.screenshot({ path: 'test-results/screens/desktop-configurator-blue-matte.png' })
     expect(errors).toEqual([])
   })
 
   test('accessories add, remove, never duplicate, and update the price', async ({ page }) => {
     await openConfigurator(page)
-    await page.getByRole('tab', { name: 'Accessories' }).click()
     await page.getByRole('button', { name: 'Add Flyscreen windshield' }).click()
     await expect(total(page)).toHaveText('$7,724') // 7490 + 189 + 45 installation
     await expect(page.getByRole('button', { name: 'Remove Flyscreen windshield' })).toHaveAttribute('aria-pressed', 'true')
@@ -75,11 +79,10 @@ test.describe('configurator', () => {
     await openConfigurator(page)
     await page.locator('label', { hasText: 'Arctic White' }).click()
     await page.locator('label', { hasText: 'Metallic' }).click()
-    await page.getByRole('tab', { name: 'Accessories' }).click()
     await page.getByRole('button', { name: 'Add Rear luggage rack' }).click()
     await page.getByRole('button', { name: 'Share' }).click()
     const link = await page.getByTestId('share-link').inputValue()
-    expect(link).toContain('/configure?build=arctic-white.metallic.luggage-rack')
+    expect(link).toContain('/?build=arctic-white.metallic.luggage-rack')
     const expected = await total(page).textContent()
 
     await page.evaluate(() => localStorage.clear())
@@ -88,15 +91,17 @@ test.describe('configurator', () => {
     await expect(total(page)).toHaveText(expected!)
     await expect(paintAttr(page)).toHaveAttribute('data-paint', /^arctic-white\/metallic\//, { timeout: 60_000 })
 
-    await page.goto('/configure?build=pink.shiny.jetpack')
+    await page.goto('/?build=pink.shiny.jetpack')
     await expect(page.getByText('That share link was incomplete or invalid')).toBeVisible()
     await expect(total(page)).toHaveText('$7,490')
   })
 })
 
-test('mobile configurator layout', async ({ page, isMobile }) => {
+test('mobile layout has no sideways scroll', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobile only')
   const errors = await openConfigurator(page)
+  await page.getByRole('heading', { name: 'Colour & finish' }).scrollIntoViewIfNeeded()
+  await page.waitForTimeout(3000)
   await page.screenshot({ path: 'test-results/screens/mobile-configurator.png' })
   await page.screenshot({ path: 'test-results/screens/mobile-configurator-full.png', fullPage: true })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
