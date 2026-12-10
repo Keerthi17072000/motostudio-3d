@@ -19,6 +19,7 @@ const modes: { id: Mode; label: string; text: string }[] = [
 ]
 
 const MAX_PHOTOS = 4
+const TOKEN_KEY = 'motostudio.hfToken'
 
 export function PhotoTo3D() {
   const [mode, setMode] = useState<Mode>('single')
@@ -40,12 +41,19 @@ export function PhotoTo3D() {
 
   const limit = mode === 'single' ? 1 : MAX_PHOTOS
   const [status, setStatus] = useState('')
+  // Kept only in this browser; it is sent to Hugging Face and nowhere else.
+  const [token, setTokenState] = useState(() => localStorage.getItem(TOKEN_KEY) ?? '')
+  const setToken = (value: string) => {
+    setTokenState(value)
+    if (value) localStorage.setItem(TOKEN_KEY, value)
+    else localStorage.removeItem(TOKEN_KEY)
+  }
   const busy = status !== ''
 
   const generate = async () => {
     clear()
     try {
-      const glb = await generateModel(photos.map((p) => p.file), setStatus)
+      const glb = await generateModel(photos.map((p) => p.file), setStatus, token.trim())
       const base = photos[0].file.name.replace(/\.[^.]+$/, '')
       await show(glb, `${base}.glb`)
     } catch (e) {
@@ -146,8 +154,24 @@ export function PhotoTo3D() {
         </p>
       )}
       <p className="mt-3 text-xs leading-relaxed text-muted">
-        Free service: your photos are sent to the public TRELLIS model on Hugging Face. It can be slow or busy at times, and has a small free daily GPU allowance.
+        Free service: your photos are sent to the public TRELLIS model on Hugging Face. It can be slow or busy at times. Without an account you get about one model a day.
       </p>
+      <details className="mt-3 text-xs text-muted">
+        <summary className="cursor-pointer font-semibold">More free models a day (optional)</summary>
+        <p className="mt-2 leading-relaxed">
+          Paste a free Hugging Face token (from huggingface.co, Settings, Access Tokens, type Read). It is saved only in this browser.
+        </p>
+        <input
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="hf_…"
+          aria-label="Hugging Face token"
+          value={token}
+          onChange={(e) => setToken(e.currentTarget.value)}
+          className="mt-2 w-full rounded-sm border border-line bg-transparent px-3 py-2 text-sm text-ink"
+        />
+      </details>
 
       <div className="mt-6 border-t border-line pt-5">
         <p className="text-sm font-semibold">Already have a 3D file?</p>

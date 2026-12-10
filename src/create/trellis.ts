@@ -14,10 +14,12 @@ const fileUrl = (v: unknown): string | undefined => {
   return fileUrl(o.value)
 }
 
-export async function generateModel(photos: File[], onStatus: (text: string) => void): Promise<Blob> {
+// Without a token each visitor gets 2 min of free GPU a day, and one run asks for 2 min; a free Hugging Face token gives 5 min.
+export async function generateModel(photos: File[], onStatus: (text: string) => void, token?: string): Promise<Blob> {
   onStatus('Connecting to the free AI model…')
   const { Client, handle_file } = await import('@gradio/client')
   const client = await Client.connect(SPACE, {
+    token: token?.startsWith('hf_') ? (token as `hf_${string}`) : undefined,
     status_callback: (s) => s.status === 'sleeping' && onStatus('The free AI model is waking up. This can take a minute…'),
   })
   const config = client.config as unknown as { dependencies: Dependency[]; components: Component[] }
@@ -70,7 +72,11 @@ export async function generateModel(photos: File[], onStatus: (text: string) => 
 // Turns Gradio/ZeroGPU errors into a sentence a visitor can act on.
 export function explain(error: unknown): string {
   const text = error instanceof Error ? error.message : typeof error === 'object' && error && 'message' in error ? String(error.message) : String(error)
-  if (/quota|GPU/i.test(text)) return 'The free AI model has used up its free GPU time for now. Try again in a few minutes.'
+  if (/quota|GPU/i.test(text)) {
+    const wait = /try again in (\d+):(\d+)/i.exec(text)
+    const when = wait && Number(wait[1]) > 0 ? ` Your free time comes back in about ${Number(wait[1])} h ${Number(wait[2])} min.` : ''
+    return `You have used today's free AI time on this connection.${when} Add a free Hugging Face token under “More free models a day” to get more.`
+  }
   if (/fetch|network|connect|metadata|could not be loaded/i.test(text)) return 'Could not reach the free AI model. Check your connection, or try again later.'
   return `The model could not be made: ${text}`
 }
