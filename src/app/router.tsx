@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, createMemoryRouter } from 'react-router'
 import { RootLayout } from './RootLayout'
 import { RouteError } from './RouteError'
 
@@ -9,7 +9,11 @@ const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
   Component: (await load()).default,
 })
 
-export const router = createBrowserRouter([
+// shortcut: the claude.ai preview frame cannot change its URL path, so `npm run build:preview` keeps
+// the current route in memory instead. Links still work; the address bar just doesn't change.
+const createRouter = import.meta.env.VITE_MEMORY_ROUTER ? createMemoryRouter : createBrowserRouter
+
+export const router = createRouter([
   {
     path: '/',
     Component: RootLayout,
