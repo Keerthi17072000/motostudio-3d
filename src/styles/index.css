@@ -1,9 +1,60 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import './tokens.css';
 
-/* Design tokens (colours, type, spacing, motion) arrive in milestone 3. */
-:root {
-  color-scheme: dark;
-  background: #0e0e0f;
-  color: #f2efe9;
-  font-family: system-ui, sans-serif;
+@layer base {
+  :root {
+    color-scheme: dark;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  /* Respect the OS "reduce motion" setting everywhere, including future GSAP-driven CSS. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Wide, heavy display lettering for headlines and the wordmark. */
+@utility font-display {
+  font-stretch: 125%;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+}
+
+@utility container-site {
+  width: 100%;
+  max-width: var(--container-site);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* Small uppercase label used above headings and in specs. */
+@utility label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }
