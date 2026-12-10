@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+
+/* Design tokens (colours, type, spacing, motion) arrive in milestone 3. */
+:root {
+  color-scheme: dark;
+  background: #0e0e0f;
+  color: #f2efe9;
+  font-family: system-ui, sans-serif;
+}
