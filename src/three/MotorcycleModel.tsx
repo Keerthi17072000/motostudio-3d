@@ -6,6 +6,7 @@ import { finishById, paintById, type FinishId, type PaintId } from '../data/cata
 import { apex400Manifest } from './apex400.manifest'
 import { modelUrl } from './modelUrl'
 import { applyPaint, findPaintMaterials } from './paintController'
+import { tuneForRealism } from './realism'
 
 
 interface Props {
@@ -22,6 +23,7 @@ export function MotorcycleModel({ paintId, finishId, onPainted }: Props) {
 
   // Scale the model to ~2.1 m long and stand it on the ground at the origin. Runs once per loaded file.
   const { scale, offset, paintMaterials } = useMemo(() => {
+    tuneForRealism(scene)
     // `true` = measure real vertices. The fast mode measures rotated node boxes and is ~40% too big here.
     const box = new Box3().setFromObject(scene, true)
     const size = box.getSize(new Vector3())

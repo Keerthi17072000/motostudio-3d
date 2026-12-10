@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { buttonClass } from '../components/button'
 import { navLinks } from './navigation'
 import { Wordmark } from './Wordmark'
@@ -17,7 +17,7 @@ export function SiteHeader() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Close the mobile menu when the route changes.
+  // Close the mobile menu when the route changes (section links close it on click, since only the hash changes).
   const [lastPath, setLastPath] = useState(pathname)
   if (pathname !== lastPath) {
     setLastPath(pathname)
@@ -50,17 +50,11 @@ export function SiteHeader() {
 
         <nav aria-label="Main" className="hidden items-center gap-10 md:flex">
           {navLinks.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                `text-sm font-medium transition-colors duration-(--duration-fast) ${isActive ? 'text-ink' : 'text-muted hover:text-ink'}`
-              }
-            >
+            <Link key={link.to} to={link.to} className="text-sm font-medium text-muted transition-colors duration-(--duration-fast) hover:text-ink">
               {link.label}
-            </NavLink>
+            </Link>
           ))}
-          <Link to="/configure" className={buttonClass('primary')}>
+          <Link to="/#build" className={buttonClass('primary')}>
             Build yours
           </Link>
         </nav>
@@ -90,15 +84,12 @@ export function SiteHeader() {
         className="h-[calc(100dvh-var(--spacing-header))] overflow-y-auto border-t border-line bg-bg md:hidden"
       >
         <nav aria-label="Mobile" className="container-site flex flex-col gap-2 pt-10">
-          <NavLink to="/" end className="font-display py-2 text-[clamp(1.75rem,9vw,2.5rem)] uppercase">
-            Home
-          </NavLink>
           {navLinks.map((link) => (
-            <NavLink key={link.to} to={link.to} className="font-display py-2 text-[clamp(1.75rem,9vw,2.5rem)] uppercase">
+            <Link key={link.to} to={link.to} onClick={() => setMenuOpen(false)} className="font-display py-2 text-[clamp(1.75rem,9vw,2.5rem)] uppercase">
               {link.label}
-            </NavLink>
+            </Link>
           ))}
-          <Link to="/configure" className={buttonClass('primary', 'mt-8 self-start')}>
+          <Link to="/#build" onClick={() => setMenuOpen(false)} className={buttonClass('primary', 'mt-8 self-start')}>
             Build yours
           </Link>
         </nav>

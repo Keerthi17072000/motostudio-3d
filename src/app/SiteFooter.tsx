@@ -6,7 +6,7 @@ const MODEL_URL = 'https://sketchfab.com/3d-models/three-cylinder-naked-street-b
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line">
+    <footer className="relative z-10 border-t border-line bg-bg">
       <div className="container-site grid gap-12 py-16 md:grid-cols-[1fr_auto]">
         <div className="max-w-md">
           <Wordmark />

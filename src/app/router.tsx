@@ -1,10 +1,10 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter, createMemoryRouter } from 'react-router'
+import { createBrowserRouter, createMemoryRouter, redirect } from 'react-router'
 import { RootLayout } from './RootLayout'
 import { RouteError } from './RouteError'
 
 // Each page is its own chunk: `lazy` downloads a page's code only when its route is visited,
-// so Three.js (added later to the configurator) never loads on the landing or intro page.
+// so the 404 page never downloads the 3D code.
 const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
   Component: (await load()).default,
 })
@@ -20,8 +20,9 @@ export const router = createRouter([
     ErrorBoundary: RouteError,
     children: [
       { index: true, lazy: page(() => import('../pages/LandingPage')) },
-      { path: 'apex-400', lazy: page(() => import('../pages/IntroPage')) },
-      { path: 'configure', lazy: page(() => import('../pages/ConfiguratorPage')) },
+      // Old addresses from the multi-page version: everything now lives on the one page. Share links keep their ?build=.
+      { path: 'apex-400', loader: () => redirect('/#design') },
+      { path: 'configure', loader: ({ request }) => redirect(`/${new URL(request.url).search}`) },
       { path: '*', Component: RouteError },
     ],
   },

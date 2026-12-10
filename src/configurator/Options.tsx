@@ -4,43 +4,9 @@ import { formatPrice } from '../domain/pricing'
 import { asset } from '../lib/asset'
 import { useConfigStore } from '../store/useConfigStore'
 
-const tabs = [
-  { id: 'paint', label: 'Paint & finish' },
-  { id: 'accessories', label: 'Accessories' },
-] as const
-
 const upgrade = (price: number) => (price ? `+${formatPrice(price)}` : 'Included')
 
-export function OptionsPanel() {
-  const [tab, setTab] = useState<(typeof tabs)[number]['id']>('paint')
-  return (
-    <div>
-      <div role="tablist" aria-label="Customization categories" className="sticky top-0 z-10 flex border-b border-line bg-bg">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            id={`tab-${t.id}`}
-            role="tab"
-            type="button"
-            aria-selected={tab === t.id}
-            aria-controls={`panel-${t.id}`}
-            onClick={() => setTab(t.id)}
-            className={`h-12 flex-1 border-b-2 text-sm font-semibold transition-colors ${
-              tab === t.id ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="p-5 lg:p-6">
-        {tab === 'paint' ? <PaintOptions /> : <AccessoryOptions />}
-      </div>
-    </div>
-  )
-}
-
-function PaintOptions() {
+export function PaintOptions() {
   const paintId = useConfigStore((s) => s.config.paintId)
   const finishId = useConfigStore((s) => s.config.finishId)
   const setPaint = useConfigStore((s) => s.setPaint)
@@ -88,7 +54,7 @@ function PaintOptions() {
   )
 }
 
-function AccessoryOptions() {
+export function AccessoryOptions() {
   const [category, setCategory] = useState<AccessoryCategory | 'all'>('all')
   const selected = useConfigStore((s) => s.config.accessoryIds)
   const add = useConfigStore((s) => s.addAccessory)

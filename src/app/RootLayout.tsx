@@ -1,10 +1,8 @@
-import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { Outlet, ScrollRestoration } from 'react-router'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
 export function RootLayout() {
-  // The configurator is a full-screen tool; it shows the model credit in its own panel instead of the footer.
-  const isTool = useLocation().pathname === '/configure'
   return (
     <>
       <a
@@ -17,7 +15,7 @@ export function RootLayout() {
       <main id="main" className="min-h-dvh">
         <Outlet />
       </main>
-      {!isTool && <SiteFooter />}
+      <SiteFooter />
       <ScrollRestoration />
     </>
   )

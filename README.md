@@ -20,7 +20,7 @@ npm run dev          # http://localhost:5173
 | `npm run lint` | Lint with oxlint |
 | `npm run build` | Type check + production build into `dist/` |
 | `npm run build:preview` | Build for the claude.ai preview into `dist-preview/` (routes kept in memory, since the preview frame cannot change its URL). The preview host stores the model as an uploaded asset: build with `VITE_MODEL_URL=/_blob/<asset id> npm run build:preview` |
-| `npm run test:e2e` | Build, serve and test every route and the full configurator flow at desktop and mobile size (Playwright) |
+| `npm run test:e2e` | Build, serve and test every route and the full build flow at desktop and mobile size (Playwright) |
 | `npm run prepare-model` | Rebuild `public/models/apex-400.glb` from the raw model in `assets-src/` (not committed) |
 
 First Playwright run on a new machine: `npx playwright install chromium`.
@@ -30,18 +30,23 @@ First Playwright run on a new machine: `npx playwright install chromium`.
 ```
 src/
   app/           router, layout, header, footer, 404 page
-  pages/         one file per route, each loaded on demand
+  pages/         LandingPage.tsx: the whole site is one scrolling page of sections
   data/          catalog.ts: motorcycle, specs, paints, finishes, accessories, prices (concept data)
   domain/        plain TypeScript business logic: config validation, pricing, share codes, saved builds
-  store/         Zustand store: current build, camera preset (remembered in localStorage)
-  configurator/  configurator panels: options, summary, viewer toolbar
-  three/         React Three Fiber: viewers, model, studio lighting, paint controller, asset manifest
+  store/         Zustand store: current build (remembered in localStorage)
+  configurator/  the build controls shown in the page sections: colour, finish, accessories, summary
+  three/         React Three Fiber: Stage (lighting, floor, post-processing, scroll camera), shots, model, realism tweaks, paint controller
   styles/        design tokens (Tailwind @theme) and global CSS
 public/models/   apex-400.glb (4 MB, quantized and simplified, no decoder needed)
-public/images/   studio renders of the real model and accessory illustrations
-scripts/         prepare-model.mjs (model pipeline), render-stills.mjs (studio renders)
+public/images/   accessory illustrations
+scripts/         prepare-model.mjs (model pipeline)
 e2e/             Playwright tests
 ```
+
+### How the cinematic stage works
+One fixed 3D canvas sits behind the whole page. Each section carries `data-shot="<name>"`; `three/shots.ts` holds a camera position, target, lens and on-screen offset for each name. As you scroll, `blendShots` works out which two sections are around the middle of the screen and the camera glides between their shots (damped, like a camera dolly). Nothing renders while nothing moves (`frameloop="demand"`).
+
+Realism comes from the lighting and the lens, not from the model: soft overhead light strips for long reflections, a cool key light with real shadows, a warm rim light, a blurred reflective floor that fades into fog, then ambient occlusion (N8AO), bloom on the LEDs, AgX film tone mapping, a vignette and light grain. `three/realism.ts` fixes the untextured model's materials (no pure blacks, rough rubber and leather, glowing LEDs). With reduced motion the camera cuts between shots and text animations are off.
 
 ### How paint works
 `three/apex400.manifest.ts` lists the materials that may be repainted (only `Paint`: fuel tank, tail panels, front fender), taken from an inspection of the real file. `paintController.ts` changes those shared materials in place when the store's paint or finish changes, so the seat, tyres, engine, exhaust, frame and wheels never change. A unit test checks the manifest against the GLB.
@@ -55,9 +60,9 @@ e2e/             Playwright tests
 
 | URL | Page |
 |---|---|
-| `/` | Landing page |
-| `/apex-400` | Motorcycle introduction |
-| `/configure` | Configurator |
+| `/` | The site: hero, story, three detail chapters, specs, then Colour & finish, Accessories and Your build |
+| `/apex-400` | Redirects to `/#design` (old address) |
+| `/configure?build=…` | Redirects to `/?build=…`, so old share links still open the build |
 
 ## Credits
 
