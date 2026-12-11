@@ -18,6 +18,7 @@ npm run dev          # http://localhost:5173
 | `npm run typecheck` | TypeScript check (`tsc -b`) |
 | `npm run lint` | Lint with oxlint |
 | `npm run build` | Type check + production build into `dist/` |
+| `npm run build:preview` | Build for the claude.ai preview into `dist-preview/` (routes kept in memory, since the preview frame cannot change its URL) |
 | `npm run test:e2e` | Build, serve and test every route at desktop and mobile size (Playwright) |
 
 First Playwright run on a new machine: `npx playwright install chromium`.
