@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 
 const labels: Record<string, string> = {
   hero: 'Start',
+  create: 'Photo to 3D',
   profile: 'The idea',
   tank: 'Tank',
   engine: 'Engine',

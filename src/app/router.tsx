@@ -26,4 +26,4 @@ export const router = createRouter([
       { path: '*', Component: RouteError },
     ],
   },
-])
+], { basename: import.meta.env.VITE_MEMORY_ROUTER ? undefined : import.meta.env.BASE_URL })
