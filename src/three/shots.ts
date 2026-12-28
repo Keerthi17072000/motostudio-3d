@@ -26,6 +26,14 @@ export const shots = {
 
 export type ShotName = keyof typeof shots
 
+/** Close-ups the camera cuts to when an accessory is added, so you see it fitted. Bike on the left, list on the right. */
+export const accessoryShots: Record<string, Shot> = {
+  windshield: { position: [2.7, 1.5, -3.0], target: [0, 1.08, -0.6], fov: 26, shift: [-0.22, 0], shiftPortrait: [0, 0.2] },
+  'engine-guard': { position: [3.0, 0.83, -2.4], target: [0.15, 0.48, -0.3], fov: 28, shift: [-0.22, 0], shiftPortrait: [0, 0.2] },
+  'luggage-rack': { position: [2.65, 2.05, 2.9], target: [0, 0.92, 0.72], fov: 26, shift: [-0.22, 0], shiftPortrait: [0, 0.2] },
+  'bar-end-mirrors': { position: [2.4, 1.65, -2.25], target: [0.25, 1.1, -0.28], fov: 28, shift: [-0.22, 0], shiftPortrait: [0, 0.2] },
+}
+
 /**
  * Which two shots to blend for the current scroll position.
  * `offsets` = each section's centre minus the viewport centre, in page order (they shrink as you scroll down).

@@ -5,34 +5,35 @@
   Change a value here and the whole site follows.
 */
 @theme {
-  /* Colour: "Night Circuit". Deep ink-blue night, one volt accent (primary actions, live data), one heat accent (redline). */
-  --color-bg: #06080d;
-  --color-surface: #0c1019;
-  --color-raised: #141a26;
-  --color-line: rgb(190 214 255 / 0.13);
-  --color-ink: #eef2f8;
-  --color-muted: #8d98ab;
-  --color-accent: #d4ff3a;
-  --color-accent-hover: #e4ff7d;
-  --color-on-accent: #0a0d05;
-  --color-heat: #ff5a1f;
+  /* Colour: "Atelier". Warm graphite like a coachbuilder's workshop at night, one copper accent, one ember red for errors. */
+  --color-bg: #0b0a09;
+  --color-surface: #151310;
+  --color-raised: #1f1c18;
+  --color-line: rgb(255 236 214 / 0.12);
+  --color-ink: #f4efe8;
+  --color-muted: #a39b90;
+  --color-accent: #e3a066;
+  --color-accent-hover: #f0b985;
+  --color-on-accent: #1a0f06;
+  --color-heat: #ff6a4d;
 
-  /* Type: one variable family. Archivo stretched to 125% for display, normal width for reading. */
-  --font-sans: 'Archivo Variable', system-ui, sans-serif;
-  --text-display: clamp(3rem, 9vw, 8rem);
-  --text-display--line-height: 0.92;
-  --text-h1: clamp(2.5rem, 5.5vw, 4.5rem);
+  /* Type: an editorial serif for headlines (Fraunces, with true italics), a clean grotesk for reading (Manrope). */
+  --font-serif: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --text-display: clamp(3.4rem, 10vw, 9.5rem);
+  --text-display--line-height: 0.9;
+  --text-h1: clamp(2.6rem, 6vw, 5rem);
   --text-h1--line-height: 1;
-  --text-h2: clamp(1.875rem, 3.4vw, 3rem);
-  --text-h2--line-height: 1.05;
-  --text-lead: clamp(1.125rem, 1.6vw, 1.375rem);
-  --text-lead--line-height: 1.5;
+  --text-h2: clamp(2rem, 3.6vw, 3.25rem);
+  --text-h2--line-height: 1.04;
+  --text-lead: clamp(1.0625rem, 1.4vw, 1.25rem);
+  --text-lead--line-height: 1.6;
 
   /* Layout */
-  --container-site: 82rem;
-  --spacing-gutter: clamp(1.25rem, 4vw, 3rem);
+  --container-site: 84rem;
+  --spacing-gutter: clamp(1.25rem, 4vw, 3.5rem);
   --spacing-section: clamp(5rem, 12vw, 10rem);
-  --spacing-header: 4.5rem;
+  --spacing-header: 4.75rem;
 
   /* Motion: one easing curve and three speeds keep every transition consistent. */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
