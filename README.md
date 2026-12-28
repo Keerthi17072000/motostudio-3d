@@ -59,7 +59,7 @@ Realism comes from the lighting and the lens, not from the model: soft overhead 
 
 ### Known limitations
 - Tank side panels and scoops share a black plastic material with many small parts, so they stay black.
-- No licensed accessory 3D models exist yet: accessories are priced and saved, but not drawn on the bike.
+- The four accessories are 3D models built in code for the Apex 400 (src/three/Accessories.tsx), not scans of real parts. Adding one fits it to the bike live and the camera moves in close.
 - Share links use the real site URL; inside the claude.ai preview the address bar cannot change, so open them on a deployed copy.
 
 ## Routes

@@ -46,12 +46,16 @@ test.describe('build your bike on the page', () => {
     await page.getByRole('button', { name: 'Add Flyscreen windshield' }).click()
     await expect(total(page)).toHaveText('$7,724') // 7490 + 189 + 45 installation
     await expect(page.getByRole('button', { name: 'Remove Flyscreen windshield' })).toHaveAttribute('aria-pressed', 'true')
+    // data-accessories is written by the 3D stage: it lists the accessory models fitted to the bike.
+    await expect(paintAttr(page)).toHaveAttribute('data-accessories', 'windshield')
     await page.getByRole('button', { name: 'Add Engine guard' }).click()
     await expect(total(page)).toHaveText('$8,013')
+    await expect(paintAttr(page)).toHaveAttribute('data-accessories', 'windshield engine-guard')
     await page.screenshot({ path: 'test-results/screens/desktop-configurator-accessories.png' })
 
     await page.getByRole('button', { name: 'Remove Flyscreen windshield' }).click()
     await expect(total(page)).toHaveText('$7,779')
+    await expect(paintAttr(page)).toHaveAttribute('data-accessories', 'engine-guard')
 
     await page.getByRole('button', { name: 'Comfort' }).click()
     await expect(page.getByText('No comfort accessories for the Apex 400 yet.')).toBeVisible()

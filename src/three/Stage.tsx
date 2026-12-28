@@ -1,4 +1,4 @@
-import { Environment, Grid, Lightformer, MeshReflectorMaterial, useGLTF } from '@react-three/drei'
+import { Environment, Lightformer, MeshReflectorMaterial, useGLTF } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, N8AO, Noise, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
@@ -7,43 +7,46 @@ import { MathUtils, type PerspectiveCamera, Vector3 } from 'three'
 import { prefersReducedMotion } from '../lib/gsap'
 import { useConfigStore } from '../store/useConfigStore'
 import { useCustomModel } from '../store/useCustomModel'
+import { useStageFocus } from '../store/useStageFocus'
 import { CustomModel } from './CustomModel'
 import { modelUrl } from './modelUrl'
+import { accessories } from '../data/catalog'
+import { Accessories } from './Accessories'
 import { MotorcycleModel } from './MotorcycleModel'
-import { blendShots, shots, type ShotName } from './shots'
+import { accessoryShots, blendShots, shots, type ShotName } from './shots'
 import { Loader } from './Loader'
 import { ViewerErrorBoundary } from './ViewerErrorBoundary'
 
 useGLTF.preload(modelUrl)
 
-const BG = '#05070c'
+const BG = '#0b0a09'
 
-/** Night-circuit lighting: long overhead softboxes for the reflections, a cool key, a cyan rim and a volt kicker from below. */
+/** Atelier lighting: long overhead softboxes for the paint reflections, a warm key, a copper rim and a low amber kicker. */
 function Lighting() {
   return (
     <>
-      <Environment resolution={512} frames={1} environmentIntensity={0.9}>
-        <Lightformer form="rect" intensity={4} position={[0, 4.5, 0]} rotation-x={Math.PI / 2} scale={[1.4, 9, 1]} />
+      <Environment resolution={512} frames={1} environmentIntensity={0.95}>
+        <Lightformer form="rect" intensity={4} color="#fff4e8" position={[0, 4.5, 0]} rotation-x={Math.PI / 2} scale={[1.4, 9, 1]} />
         <Lightformer form="rect" intensity={1.6} position={[0, 4.5, -2.5]} rotation-x={Math.PI / 2} scale={[0.4, 9, 1]} />
-        <Lightformer form="rect" intensity={2.5} color="#dfe8ff" position={[6, 1.6, -1]} rotation-y={-Math.PI / 2} scale={[9, 0.6, 1]} />
-        <Lightformer form="rect" intensity={2.2} color="#7fdcff" position={[-6, 1.2, 2]} rotation-y={Math.PI / 2} scale={[9, 0.5, 1]} />
-        <Lightformer form="rect" intensity={1.4} color="#d4ff3a" position={[0, 0.3, -6]} scale={[10, 0.25, 1]} />
-        <Lightformer form="ring" intensity={0.8} position={[0, 2, -7]} scale={3} />
+        <Lightformer form="rect" intensity={2.6} color="#ffe9d2" position={[6, 1.6, -1]} rotation-y={-Math.PI / 2} scale={[9, 0.6, 1]} />
+        <Lightformer form="rect" intensity={2} color="#ffb47a" position={[-6, 1.2, 2]} rotation-y={Math.PI / 2} scale={[9, 0.5, 1]} />
+        <Lightformer form="rect" intensity={1.1} color="#e3a066" position={[0, 0.3, -6]} scale={[10, 0.25, 1]} />
+        <Lightformer form="ring" intensity={0.8} color="#fff1e2" position={[0, 2, -7]} scale={3} />
       </Environment>
       <spotLight
         position={[2.5, 6, -2.5]}
         angle={0.42}
         penumbra={1}
-        intensity={90}
-        color="#f2f4ff"
+        intensity={95}
+        color="#fff0de"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0001}
         shadow-normalBias={0.02}
       />
-      <spotLight position={[-1.5, 3.2, 5]} angle={0.38} penumbra={1} intensity={55} color="#5fd0ff" />
-      <pointLight position={[1.2, 0.25, -2.2]} intensity={2.5} distance={4} color="#d4ff3a" />
-      <ambientLight intensity={0.04} />
+      <spotLight position={[-1.5, 3.2, 5]} angle={0.38} penumbra={1} intensity={50} color="#ffa864" />
+      <pointLight position={[1.2, 0.25, -2.2]} intensity={2} distance={4} color="#e3a066" />
+      <ambientLight intensity={0.05} />
     </>
   )
 }
@@ -65,28 +68,9 @@ function Floor({ mobile }: { mobile: boolean }) {
         maxDepthThreshold={1.3}
         roughness={0.85}
         metalness={0.5}
-        color="#080b12"
+        color="#0e0c0a"
       />
     </mesh>
-  )
-}
-
-/** A track-marking grid on the floor that fades into the dark: volt section lines every metre. */
-function TrackGrid() {
-  return (
-    <Grid
-      position={[0, 0.002, 0]}
-      args={[30, 30]}
-      cellSize={0.25}
-      cellThickness={0.6}
-      cellColor="#1d2a3d"
-      sectionSize={1}
-      sectionThickness={1}
-      sectionColor="#7d9a1f"
-      fadeDistance={11}
-      fadeStrength={2.2}
-      infiniteGrid
-    />
   )
 }
 
@@ -103,9 +87,21 @@ function ScrollRig() {
   const reduceMotion = useRef(prefersReducedMotion())
 
   useEffect(() => {
-    const ask = () => invalidate()
-    window.addEventListener('scroll', ask, { passive: true })
-    return () => window.removeEventListener('scroll', ask)
+    let focusedAt = 0
+    const unsubscribe = useStageFocus.subscribe((s) => {
+      focusedAt = window.scrollY
+      if (s.focus) invalidate()
+    })
+    const onScroll = () => {
+      const { focus, setFocus } = useStageFocus.getState()
+      if (focus && Math.abs(window.scrollY - focusedAt) > 160) setFocus(null)
+      invalidate()
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      unsubscribe()
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [invalidate])
 
   useFrame((state, rawDelta) => {
@@ -116,8 +112,10 @@ function ScrollRig() {
       const r = el.getBoundingClientRect()
       return r.top + r.height / 2 - mid
     }))
-    const shotA = shots[(sections[a]?.dataset.shot ?? 'hero') as ShotName]
-    const shotB = shots[(sections[b]?.dataset.shot ?? 'hero') as ShotName]
+    // An accessory close-up replaces the scroll shot until the page scrolls on.
+    const close = accessoryShots[useStageFocus.getState().focus ?? '']
+    const shotA = close ?? shots[(sections[a]?.dataset.shot ?? 'hero') as ShotName]
+    const shotB = close ?? shots[(sections[b]?.dataset.shot ?? 'hero') as ShotName]
     const portrait = size.width / size.height < 1
     // Portrait screens are narrow: pull the camera back so the whole bike still fits.
     const pullBack = Math.min(2.3, Math.max(1, 1.25 / (size.width / size.height)))
@@ -156,8 +154,19 @@ function ScrollRig() {
 function Bike({ onReady }: { onReady: () => void }) {
   const paintId = useConfigStore((s) => s.config.paintId)
   const finishId = useConfigStore((s) => s.config.finishId)
+  const accessoryIds = useConfigStore((s) => s.config.accessoryIds)
   useEffect(onReady, [onReady])
-  return <MotorcycleModel paintId={paintId} finishId={finishId} onPainted={markPainted} />
+  // Tests read which accessories are on the stage from data-accessories.
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>('[data-viewer]')
+    if (el) el.dataset.accessories = accessoryIds.filter((id) => accessories.some((a) => a.id === id && a.modelled)).join(' ')
+  }, [accessoryIds])
+  return (
+    <>
+      <MotorcycleModel paintId={paintId} finishId={finishId} onPainted={markPainted} />
+      <Accessories ids={accessoryIds} />
+    </>
+  )
 }
 
 // Writes the applied paint onto the wrapper as data-paint, so tests can check the real material, not just the UI.
@@ -190,7 +199,6 @@ export default function Stage() {
             {custom ? <CustomModel key={custom.scene.uuid} scene={custom.scene} name={custom.name} /> : <Bike onReady={() => setReady(true)} />}
           </Suspense>
           <Floor mobile={mobile} />
-          <TrackGrid />
           <ScrollRig />
           <EffectComposer multisampling={mobile ? 0 : 4}>
             <N8AO halfRes aoRadius={0.5} distanceFalloff={0.6} intensity={2.4} quality={mobile ? 'performance' : 'medium'} />

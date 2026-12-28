@@ -29,8 +29,8 @@ export interface Accessory {
   price: number
   installationPrice: number
   image: string
-  /** Path to a licensed accessory GLB. None exist yet, so no accessory is shown installed in 3D. */
-  modelUrl: string | null
+  /** True when the accessory has a 3D model that is fitted to the bike on the stage (src/three/Accessories.tsx). */
+  modelled: boolean
   compatibleWith: string[]
   mountPoint: MountPointId
 }
@@ -123,7 +123,7 @@ export const accessories: Accessory[] = [
     price: 189,
     installationPrice: 45,
     image: 'images/accessories/windshield.svg',
-    modelUrl: null,
+    modelled: true,
     compatibleWith: ['apex-400'],
     mountPoint: 'headlight',
   },
@@ -135,7 +135,7 @@ export const accessories: Accessory[] = [
     price: 229,
     installationPrice: 60,
     image: 'images/accessories/engine-guard.svg',
-    modelUrl: null,
+    modelled: true,
     compatibleWith: ['apex-400'],
     mountPoint: 'crankcase',
   },
@@ -147,7 +147,7 @@ export const accessories: Accessory[] = [
     price: 169,
     installationPrice: 40,
     image: 'images/accessories/luggage-rack.svg',
-    modelUrl: null,
+    modelled: true,
     compatibleWith: ['apex-400'],
     mountPoint: 'subframe',
   },
@@ -159,7 +159,7 @@ export const accessories: Accessory[] = [
     price: 139,
     installationPrice: 30,
     image: 'images/accessories/bar-end-mirrors.svg',
-    modelUrl: null,
+    modelled: true,
     compatibleWith: ['apex-400'],
     mountPoint: 'barEnds',
   },
